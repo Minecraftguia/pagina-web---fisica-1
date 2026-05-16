@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Proyecto Física - Herramientas Integradas</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #1f4037, #99f2c8);
+      color: #333;
+      text-align: center;
+      padding: 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    h1 {
+      width: 100%;
+      color: #fff;
+      text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+    }
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 15px;
+      width: 300px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+      transform: perspective(1000px) rotateY(2deg);
+    }
+    input, select {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      transition: 0.3s;
+      box-shadow: inset 2px 2px 5px rgba(0,0,0,0.1);
+    }
+    input:focus, select:focus {
+      border-color: #1f4037;
+      box-shadow: 0 0 8px rgba(31,64,55,0.6);
+      outline: none;
+    }
+    button {
+      background: #1f4037;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #3a7bd5;
+      transform: scale(1.05);
+    }
+    .result {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .visual {
+      margin-top: 15px;
+      height: 150px;
+      width: 40px;
+      background: #eee;
+      border-radius: 10px;
+      margin-left: auto;
+      margin-right: auto;
+      position: relative;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+    }
+    .bar {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: linear-gradient(to top, #3a7bd5, #00f2fe);
+      border-radius: 10px;
+      transition: height 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+  <h1>Proyecto Física - Herramientas Integradas</h1>
+
+  <!-- Calculadora de Trabajo y Energía -->
+  <div class="card">
+    <h2>Trabajo y Energía</h2>
+    <input type="text" id="objeto" placeholder="Nombre del objeto">
+    <input type="number" id="fuerza" placeholder="Fuerza (N)">
+    <input type="number" id="distancia" placeholder="Distancia (m)">
+    <input type="number" id="masa" placeholder="Masa (kg)">
+    <input type="number" id="altura" placeholder="Altura (m)">
+    <button onclick="calcularEnergia()">Calcular</button>
+    <div class="result" id="resultadoEnergia"></div>
+    <div class="visual"><div class="bar" id="barra"></div></div>
+    <button onclick="descargar()">Descargar Reporte</button>
+  </div>
+
+  <!-- Conversor de Unidades -->
+  <div class="card">
+    <h2>Conversor de Unidades</h2>
+    <input type="number" id="valor" placeholder="Ingrese valor">
+    <select id="conversion">
+      <option value="m_cm">Metros → Centímetros</option>
+      <option value="cm_m">Centímetros → Metros</option>
+      <option value="kg_g">Kilogramos → Gramos</option>
+      <option value="g_kg">Gramos → Kilogramos</option>
+      <option value="j_cal">Joules → Calorías</option>
+      <option value="cal_j">Calorías → Joules</option>
+    </select>
+    <button onclick="convertir()">Convertir</button>
+    <div class="result" id="resultadoConversor"></div>
+  </div>
+
+  <!-- Calculadora Básica -->
+  <div class="card">
+    <h2>Calculadora Básica</h2>
+    <input type="text" id="calc" placeholder="Ejemplo: 5+3*2">
+    <button onclick="calcularBasica()">Calcular</button>
+    <div class="result" id="resultadoCalc"></div>
+  </div>
+
+  <script>
+    let reporte = "";
+
+    function calcularEnergia() {
+      const g = 9.81;
+      let objeto = document.getElementById("objeto").value;
+      let fuerza = parseFloat(document.getElementById("fuerza").value);
+      let distancia = parseFloat(document.getElementById("distancia").value);
+      let masa = parseFloat(document.getElementById("masa").value);
+      let altura = parseFloat(document.getElementById("altura").value);
+
+      let trabajo = fuerza * distancia;
+      let energiaPotencial = masa * g * altura;
+
+      document.getElementById("resultadoEnergia").innerText = 
+        "Trabajo: " + trabajo.toFixed(2) + " J | Energía Potencial: " + energiaPotencial.toFixed(2) + " J";
+
+      let barra = document.getElementById("barra");
+      let porcentaje = Math.min(energiaPotencial / 1000 * 100, 100);
+      barra.style.height = porcentaje + "%";
+
+      let texto = `
+      Objeto: ${objeto}
+      Fuerza: ${fuerza} N
+      Distancia: ${distancia} m
+      Masa: ${masa} kg
+      Altura: ${altura} m
+      Trabajo realizado: ${trabajo.toFixed(2)} J
+      Energía potencial: ${energiaPotencial.toFixed(2)} J
+      -----------------------------\n`;
+
+      reporte += texto;
+    }
+
+    function descargar() {
+      let blob = new Blob([reporte], { type: "text/plain" });
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "reporte_fisica.txt";
+      link.click();
+    }
+
+    function convertir() {
+      let valor = parseFloat(document.getElementById("valor").value);
+      let tipo = document.getElementById("conversion").value;
+      let resultado;
+
+      switch(tipo) {
+        case "m_cm": resultado = valor * 100 + " cm"; break;
+        case "cm_m": resultado = valor / 100 + " m"; break;
+        case "kg_g": resultado = valor * 1000 + " g"; break;
+        case "g_kg": resultado = valor / 1000 + " kg"; break;
+        case "j_cal": resultado = valor / 4.184 + " cal"; break;
+        case "cal_j": resultado = valor * 4.184 + " J"; break;
+        default: resultado = "Conversión no válida";
+      }
+
+      document.getElementById("resultadoConversor").innerText = "Resultado: " + resultado;
+    }
+
+    function calcularBasica() {
+      let expresion = document.getElementById("calc").value;
+      try {
+        let resultado = eval(expresion);
+        document.getElementById("resultadoCalc").innerText = "Resultado: " + resultado;
+      } catch {
+        document.getElementById("resultadoCalc").innerText = "Error en la expresión";
+      }
+    }
+  </script>
+</body>
+</html>
